@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stock Profit Web</title>
+  <meta name="description" content="Minimalistische Webversion für Aktienkäufe und Gesamtgewinn.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="hero panel">
+      <div class="eyebrow">Stock Profit Web</div>
+      <div class="hero-row">
+        <div>
+          <h1 class="hero-title">Dein Gewinn. Lokal gespeichert. Sofort sichtbar.</h1>
+          <p class="hero-copy">
+            Käufe bleiben im Browser. Live-Kurse und Wechselkurse werden nur beim Aktualisieren geladen.
+          </p>
+        </div>
+        <div class="hero-actions">
+          <button id="refresh-button" class="button button-primary" type="button">Aktualisieren</button>
+          <button id="clear-button" class="button button-ghost" type="button">Alles löschen</button>
+        </div>
+      </div>
+
+      <div class="summary-grid">
+        <section class="summary-card summary-main">
+          <span class="summary-label">Gesamtgewinn</span>
+          <div id="summary-profit" class="summary-profit">+0.00 CHF</div>
+          <div class="summary-meta">
+            <span id="status-badge" class="status-badge">Local storage aktiv</span>
+            <span id="live-count" class="status-note">0 Positionen</span>
+          </div>
+        </section>
+
+        <section class="summary-card">
+          <span class="summary-label">Investiert</span>
+          <div id="summary-invested" class="summary-secondary">0.00 CHF</div>
+        </section>
+
+        <section class="summary-card">
+          <span class="summary-label">Marktwert</span>
+          <div id="summary-market-value" class="summary-secondary">0.00 CHF</div>
+        </section>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="panel form-panel">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Eintrag</div>
+            <h2>Kauf erfassen</h2>
+          </div>
+          <div id="form-mode" class="section-note">Neu</div>
+        </div>
+
+        <form id="position-form" class="stack-form" novalidate>
+          <input id="edit-id" type="hidden">
+
+          <div class="field-grid">
+            <label class="field">
+              <span>Ticker</span>
+              <input id="ticker-input" name="ticker" type="text" placeholder="AAPL oder NESN.SW" autocomplete="off" required>
+            </label>
+
+            <label class="field">
+              <span>Aktienzahl</span>
+              <input id="share-count-input" name="shareCount" type="text" inputmode="decimal" placeholder="10" required>
+            </label>
+
+            <label class="field">
+              <span>Kaufbetrag total</span>
+              <input id="purchase-amount-input" name="purchaseAmount" type="text" inputmode="decimal" placeholder="1200.00" required>
+            </label>
+
+            <label class="field">
+              <span>Kaufwährung</span>
+              <input id="purchase-currency-input" name="purchaseCurrency" type="text" placeholder="USD" maxlength="3" required>
+            </label>
+
+            <label class="field field-wide">
+              <span>Marktwährung optional</span>
+              <input id="market-currency-input" name="marketCurrency" type="text" placeholder="Automatisch aus Ticker ableiten" maxlength="3">
+            </label>
+          </div>
+
+          <div class="form-actions">
+            <button id="save-button" class="button button-primary" type="submit">Eintrag speichern</button>
+            <button id="cancel-edit-button" class="button button-ghost" type="button" hidden>Bearbeiten abbrechen</button>
+          </div>
+        </form>
+
+        <details class="settings-panel">
+          <summary>Einstellungen</summary>
+
+          <form id="settings-form" class="stack-form settings-form" novalidate>
+            <div class="field-grid">
+              <label class="field">
+                <span>Basiswährung</span>
+                <input id="base-currency-input" name="baseCurrency" type="text" placeholder="CHF" maxlength="3" required>
+              </label>
+
+              <label class="field field-wide">
+                <span>Twelve Data API-Key</span>
+                <input id="api-key-input" name="apiKey" type="password" placeholder="Optional, lokal gespeichert">
+              </label>
+            </div>
+
+            <p class="settings-copy">
+              Für zuverlässige Live-Kurse braucht die Webversion einen eigenen kostenlosen
+              <a href="https://twelvedata.com/pricing" target="_blank" rel="noreferrer">Twelve-Data-Key</a>.
+              Alles bleibt nur in deinem Browser gespeichert.
+            </p>
+
+            <div class="form-actions">
+              <button class="button button-primary" type="submit">Einstellungen speichern</button>
+            </div>
+          </form>
+        </details>
+      </section>
+
+      <section class="panel positions-panel">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Portfolio</div>
+            <h2>Deine Käufe</h2>
+          </div>
+          <div id="last-refresh" class="section-note">Noch nicht aktualisiert</div>
+        </div>
+
+        <div id="positions-empty" class="empty-state">
+          Noch keine Käufe gespeichert.
+        </div>
+
+        <div id="positions-list" class="positions-list"></div>
+      </section>
+    </main>
+
+    <footer class="footer-note">
+      Minimalistische Webversion. Lokal gespeichert via <code>localStorage</code>.
+    </footer>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

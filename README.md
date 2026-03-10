@@ -6,11 +6,29 @@ This repository contains two SwiftUI apps:
 
 - `stock-profit-menubar`: a macOS menu bar app that tracks stock purchase entries and shows total profit directly in the menu bar.
 - `stock-profit-widget-ios`: an iPhone and iPad app with a widget that shows the total profit as a minimal amount-only widget.
+- `docs`: a static web version for GitHub Pages that stores entries in `localStorage`.
 
 ## Repository Layout
 
 - `stock-profit-menubar/`
 - `stock-profit-widget-ios/`
+- `docs/`
+
+## Web Version
+
+The web version is designed for GitHub Pages and lives in `docs/`.
+
+Planned public URL:
+
+```text
+https://michjzubot.github.io/stock-profit-apps/
+```
+
+Notes:
+
+- Entries and settings are stored locally in the browser via `localStorage`.
+- Exchange rates are loaded from Frankfurter.
+- Live stock quotes use Twelve Data directly from the browser. Because this repo is fully static, you should provide your own API key in the app settings if you want reliable live quotes across symbols and markets.
 
 ## Build
 
