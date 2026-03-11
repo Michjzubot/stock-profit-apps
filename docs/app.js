@@ -78,6 +78,7 @@ function cacheRefs() {
   refs.positionsList = document.getElementById("positions-list");
   refs.positionsEmpty = document.getElementById("positions-empty");
   refs.formMode = document.getElementById("form-mode");
+  refs.zenToggleButton = document.getElementById("zen-toggle-button");
   refs.refreshButton = document.getElementById("refresh-button");
   refs.clearButton = document.getElementById("clear-button");
   refs.positionForm = document.getElementById("position-form");
@@ -96,9 +97,21 @@ function cacheRefs() {
 function bindEvents() {
   refs.positionForm.addEventListener("submit", handlePositionSubmit);
   refs.settingsForm.addEventListener("submit", handleSettingsSubmit);
+  refs.zenToggleButton.addEventListener("click", () => toggleZenMode());
   refs.refreshButton.addEventListener("click", () => refreshMarketData());
   refs.clearButton.addEventListener("click", handleClearAll);
   refs.cancelEditButton.addEventListener("click", resetEditor);
+  refs.summaryProfit.addEventListener("click", () => {
+    if (state.settings.zenMode) {
+      toggleZenMode(false);
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && state.settings.zenMode) {
+      toggleZenMode(false);
+    }
+  });
 
   refs.positionsList.addEventListener("click", (event) => {
     const actionButton = event.target.closest("[data-action]");
@@ -382,6 +395,8 @@ function render() {
   refs.summaryProfit.textContent = formatSignedMoney(portfolio.profit, baseCurrency);
   refs.summaryProfit.classList.toggle("is-positive", portfolio.profit >= 0);
   refs.summaryProfit.classList.toggle("is-negative", portfolio.profit < 0);
+  document.body.classList.toggle("zen-mode", Boolean(state.settings.zenMode));
+  refs.zenToggleButton.textContent = state.settings.zenMode ? "Zen beenden" : "Zen Mode";
   refs.summaryInvested.textContent = formatMoney(portfolio.invested, baseCurrency);
   refs.summaryMarketValue.textContent = formatMoney(portfolio.marketValue, baseCurrency);
   refs.statusBadge.textContent = marketStatusLabel();
@@ -558,11 +573,13 @@ function loadSettings() {
     return {
       baseCurrency: normalizeCurrency(raw.baseCurrency) || "CHF",
       lastRefresh: typeof raw.lastRefresh === "string" ? raw.lastRefresh : null,
+      zenMode: Boolean(raw.zenMode),
     };
   } catch {
     return {
       baseCurrency: "CHF",
       lastRefresh: null,
+      zenMode: false,
     };
   }
 }
@@ -657,6 +674,12 @@ function escapeHTML(value) {
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#39;");
+}
+
+function toggleZenMode(forceValue) {
+  state.settings.zenMode = typeof forceValue === "boolean" ? forceValue : !state.settings.zenMode;
+  saveSettings();
+  render();
 }
 
 async function fetchStooqQuote(symbol) {

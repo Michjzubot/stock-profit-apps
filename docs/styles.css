@@ -34,6 +34,10 @@ body {
     linear-gradient(180deg, #fbf8f1 0%, var(--bg) 100%);
 }
 
+body.zen-mode {
+  overflow: hidden;
+}
+
 button,
 input,
 summary {
@@ -403,6 +407,60 @@ a {
 .footer-note {
   padding: 1rem 0 0;
   text-align: center;
+}
+
+body.zen-mode {
+  background:
+    radial-gradient(circle at center, rgba(29, 106, 76, 0.12), transparent 30rem),
+    linear-gradient(180deg, #faf7f0 0%, #f2ede4 100%);
+}
+
+body.zen-mode .page-shell {
+  width: 100%;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+
+body.zen-mode .hero {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  padding: 0;
+}
+
+body.zen-mode .eyebrow,
+body.zen-mode .hero-row,
+body.zen-mode .summary-main .summary-label,
+body.zen-mode .summary-main .summary-meta,
+body.zen-mode .summary-grid > :not(.summary-main),
+body.zen-mode .layout,
+body.zen-mode .footer-note {
+  display: none;
+}
+
+body.zen-mode .summary-grid {
+  display: block;
+  margin: 0;
+}
+
+body.zen-mode .summary-main {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+body.zen-mode .summary-profit {
+  margin: 0;
+  font-size: clamp(4rem, 15vw, 12rem);
+  line-height: 0.9;
+  text-align: center;
+  cursor: pointer;
+  user-select: none;
 }
 
 code {
