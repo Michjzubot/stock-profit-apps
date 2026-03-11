@@ -28,7 +28,8 @@ Notes:
 
 - Entries and settings are stored locally in the browser via `localStorage`.
 - Exchange rates are loaded from Frankfurter.
-- Live stock quotes use Twelve Data directly from the browser. Because this repo is fully static, you should provide your own API key in the app settings if you want reliable live quotes across symbols and markets.
+- Live stock quotes use a keyless browser fetch path via `r.jina.ai`, which retrieves `stooq` quote JSON and makes it browser-readable on GitHub Pages.
+- Because this is still a fully static setup, quote coverage can vary by exchange and ticker availability on `stooq`.
 
 ## Build
 

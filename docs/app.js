@@ -57,12 +57,12 @@ document.addEventListener("DOMContentLoaded", () => {
   hydrateForms();
   render();
 
-  if (state.positions.length && state.settings.apiKey) {
+  if (state.positions.length) {
     refreshMarketData({ silent: true });
   }
 
   window.setInterval(() => {
-    if (document.visibilityState === "visible" && state.positions.length && state.settings.apiKey) {
+    if (document.visibilityState === "visible" && state.positions.length) {
       refreshMarketData({ silent: true });
     }
   }, 300000);
@@ -91,7 +91,6 @@ function cacheRefs() {
   refs.purchaseCurrencyInput = document.getElementById("purchase-currency-input");
   refs.marketCurrencyInput = document.getElementById("market-currency-input");
   refs.baseCurrencyInput = document.getElementById("base-currency-input");
-  refs.apiKeyInput = document.getElementById("api-key-input");
 }
 
 function bindEvents() {
@@ -125,7 +124,6 @@ function bindEvents() {
 
 function hydrateForms() {
   refs.baseCurrencyInput.value = state.settings.baseCurrency;
-  refs.apiKeyInput.value = state.settings.apiKey;
   refs.purchaseCurrencyInput.value = state.settings.baseCurrency;
 }
 
@@ -149,31 +147,26 @@ function handlePositionSubmit(event) {
   resetEditor();
   render();
 
-  if (state.settings.apiKey) {
-    refreshMarketData({ silent: true });
-  }
+  refreshMarketData({ silent: true });
 }
 
 function handleSettingsSubmit(event) {
   event.preventDefault();
 
   const baseCurrency = normalizeCurrency(refs.baseCurrencyInput.value) || "CHF";
-  const apiKey = refs.apiKeyInput.value.trim();
   const previousBaseCurrency = state.settings.baseCurrency;
-  const previousApiKey = state.settings.apiKey;
 
   state.settings = {
     ...state.settings,
     baseCurrency,
-    apiKey,
   };
 
   saveSettings();
 
-  if (baseCurrency !== previousBaseCurrency || apiKey !== previousApiKey) {
+  if (baseCurrency !== previousBaseCurrency) {
     state.market = {
       status: "idle",
-      message: apiKey ? "Marktdaten bereit zum Aktualisieren" : "Für Live-Kurse bitte einen Twelve-Data-Key hinterlegen.",
+      message: "Marktdaten bereit zum Aktualisieren",
       quotes: {},
       quoteErrors: {},
       rates: {},
@@ -187,7 +180,7 @@ function handleSettingsSubmit(event) {
 
   render();
 
-  if (state.positions.length && apiKey) {
+  if (state.positions.length) {
     refreshMarketData({ silent: true });
   }
 }
@@ -290,20 +283,6 @@ async function refreshMarketData({ silent = false } = {}) {
     return;
   }
 
-  if (!state.settings.apiKey) {
-    state.market = {
-      ...state.market,
-      status: "idle",
-      message: "Für Live-Kurse bitte in den Einstellungen einen Twelve-Data-Key hinterlegen.",
-      quotes: {},
-      quoteErrors: {},
-      rates: {},
-      refreshedAt: null,
-    };
-    render();
-    return;
-  }
-
   state.market.status = "loading";
   if (!silent) {
     render();
@@ -315,15 +294,8 @@ async function refreshMarketData({ silent = false } = {}) {
 
   for (const symbol of uniqueSymbols) {
     try {
-      const payload = await fetchJSON(
-        `https://api.twelvedata.com/price?symbol=${encodeURIComponent(symbol)}&apikey=${encodeURIComponent(state.settings.apiKey)}`
-      );
-
-      if (payload.status === "error") {
-        throw new Error(payload.message || "Kein Kurs verfügbar.");
-      }
-
-      const price = Number(payload.price);
+      const payload = await fetchStooqQuote(symbol);
+      const price = Number(payload.close);
       if (!Number.isFinite(price)) {
         throw new Error("Kein lesbarer Kurs.");
       }
@@ -458,8 +430,6 @@ function computePortfolio() {
     let status = "";
     if (quoteError) {
       status = quoteError;
-    } else if (!state.settings.apiKey) {
-      status = "Ohne API-Key keine Live-Kurse.";
     } else if (!quoteRecord) {
       status = "Kein Kurs geladen.";
     } else if (purchaseInBase == null || marketValueInBase == null) {
@@ -527,9 +497,6 @@ function marketStatusLabel() {
   if (state.market.status === "loading") {
     return "Lade Marktdaten";
   }
-  if (!state.settings.apiKey) {
-    return "API-Key fehlt";
-  }
   return state.market.message || "Marktdaten bereit";
 }
 
@@ -590,13 +557,11 @@ function loadSettings() {
     const raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.settings) || "{}");
     return {
       baseCurrency: normalizeCurrency(raw.baseCurrency) || "CHF",
-      apiKey: typeof raw.apiKey === "string" ? raw.apiKey : "",
       lastRefresh: typeof raw.lastRefresh === "string" ? raw.lastRefresh : null,
     };
   } catch {
     return {
       baseCurrency: "CHF",
-      apiKey: "",
       lastRefresh: null,
     };
   }
@@ -622,10 +587,17 @@ function normalizePosition(raw) {
 }
 
 function normalizeTicker(value) {
-  return String(value || "")
+  const normalized = String(value || "")
     .trim()
     .replace(/\s+/g, "")
     .toUpperCase();
+  if (!normalized) {
+    return "";
+  }
+  if (normalized.includes(".")) {
+    return normalized;
+  }
+  return `${normalized}.US`;
 }
 
 function normalizeCurrency(value) {
@@ -685,4 +657,44 @@ function escapeHTML(value) {
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#39;");
+}
+
+async function fetchStooqQuote(symbol) {
+  const upstream = `http://stooq.com/q/l/?s=${encodeURIComponent(symbol.toLowerCase())}&i=d&f=sd2t2ohlcv&e=json`;
+  const proxyURL = `https://r.jina.ai/http://${upstream.replace(/^http:\/\//, "")}`;
+  const response = await fetch(proxyURL, {
+    headers: {
+      Accept: "text/plain",
+      "X-Requested-With": "stock-profit-pages",
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error(`Kurs-Request fehlgeschlagen (${response.status}).`);
+  }
+
+  const text = await response.text();
+  const payload = parseEmbeddedJSON(text);
+  const firstSymbol = payload?.symbols?.[0];
+
+  if (!firstSymbol || !firstSymbol.symbol) {
+    throw new Error("Antwort enthielt keinen Ticker.");
+  }
+
+  return firstSymbol;
+}
+
+function parseEmbeddedJSON(text) {
+  const start = text.indexOf("{");
+  const end = text.lastIndexOf("}");
+  if (start === -1 || end === -1 || end <= start) {
+    throw new Error("Keine JSON-Daten gefunden.");
+  }
+
+  const candidate = text.slice(start, end + 1);
+  try {
+    return JSON.parse(candidate);
+  } catch {
+    throw new Error("JSON konnte nicht gelesen werden.");
+  }
 }

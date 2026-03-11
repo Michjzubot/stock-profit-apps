@@ -104,16 +104,11 @@
                 <span>Basiswährung</span>
                 <input id="base-currency-input" name="baseCurrency" type="text" placeholder="CHF" maxlength="3" required>
               </label>
-
-              <label class="field field-wide">
-                <span>Twelve Data API-Key</span>
-                <input id="api-key-input" name="apiKey" type="password" placeholder="Optional, lokal gespeichert">
-              </label>
             </div>
 
             <p class="settings-copy">
-              Für zuverlässige Live-Kurse braucht die Webversion einen eigenen kostenlosen
-              <a href="https://twelvedata.com/pricing" target="_blank" rel="noreferrer">Twelve-Data-Key</a>.
+              Live-Kurse laufen ohne API-Key. Die Webversion nutzt einen schlüssellosen
+              Browser-Fetch über <code>r.jina.ai</code> zu <code>stooq</code>.
               Alles bleibt nur in deinem Browser gespeichert.
             </p>
 
